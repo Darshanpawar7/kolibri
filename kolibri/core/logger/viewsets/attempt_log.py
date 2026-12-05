@@ -1,8 +1,8 @@
 from typing import ClassVar
 
-from django_filters.rest_framework import CharFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from django_filters.rest_framework import NumberFilter
+from django_filters.rest_framework import UUIDFilter
 from rest_framework import serializers
 
 from kolibri.core.api import ReadOnlyValuesViewset
@@ -45,11 +45,8 @@ class AttemptLogDiffSerializer(AttemptLogSerializer):
 
 
 class AttemptFilter(BaseLogFilter):
-    content = CharFilter(method="filter_content")
+    content = UUIDFilter(field_name="masterylog__summarylog__content_id")
     mastery_level = NumberFilter(field_name="masterylog__mastery_level")
-
-    def filter_content(self, queryset, name, value):
-        return queryset.filter(masterylog__summarylog__content_id=value)
 
     class Meta:
         model = AttemptLog

@@ -2,9 +2,9 @@ import logging
 from typing import ClassVar
 
 from django.db import transaction
-from django_filters.rest_framework import CharFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from django_filters.rest_framework import FilterSet
+from django_filters.rest_framework import UUIDFilter
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -44,7 +44,7 @@ class AttendanceRecordReadSerializer(ModelSerializer):
 
 
 class AttendanceRecordFilter(FilterSet):
-    attendance_session = CharFilter(field_name="attendance_session_id")
+    attendance_session = UUIDFilter(field_name="attendance_session_id")
 
     class Meta:
         model = AttendanceRecord

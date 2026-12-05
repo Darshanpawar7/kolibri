@@ -3258,6 +3258,33 @@ class MembershipAPITestCase(APITestCase):
         for membership in response.data:
             self.assertEqual(membership["user"], self.other_user.id)
 
+    def test_filter_by_user_ids_and_by_ids(self):
+        self.login_superuser()
+        url = reverse("kolibri:core:membership-list")
+
+        response = self.client.get(url, {"user_ids": self.user.id})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual({m["user"] for m in response.data}, {self.user.id})
+
+        response = self.client.get(
+            url, {"user_ids": f"{self.user.id},{self.other_user.id}"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 4)
+
+        response = self.client.get(url, {"by_ids": self.classroom_membership.id})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [m["id"] for m in response.data], [self.classroom_membership.id]
+        )
+
+    def test_filter_by_malformed_ids_returns_400(self):
+        self.login_superuser()
+        url = reverse("kolibri:core:membership-list")
+        for param in ("user_ids", "by_ids"):
+            response = self.client.get(url, {param: "not-a-uuid"})
+            self.assertEqual(response.status_code, 400, param)
+
     def test_superuser_list_all(self):
         self.login_superuser()
         response = self.client.get(reverse("kolibri:core:membership-list"))
@@ -4150,6 +4177,29 @@ class RoleAPITestCase(APITestCase):
             password=DUMMY_PASSWORD,
             facility=self.facility,
         )
+
+    def test_filter_by_user_ids_and_by_ids(self):
+        role = models.Role.objects.create(
+            user=self.user1, collection=self.classroom, kind=role_kinds.COACH
+        )
+        models.Role.objects.create(
+            user=self.user2, collection=self.classroom, kind=role_kinds.COACH
+        )
+        url = reverse("kolibri:core:role-list")
+
+        response = self.client.get(url, {"user_ids": self.user1.id})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual({r["user"] for r in response.data}, {self.user1.id})
+
+        response = self.client.get(url, {"by_ids": role.id})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([r["id"] for r in response.data], [role.id])
+
+    def test_filter_by_malformed_ids_returns_400(self):
+        url = reverse("kolibri:core:role-list")
+        for param in ("user_ids", "by_ids"):
+            response = self.client.get(url, {param: "not-a-uuid"})
+            self.assertEqual(response.status_code, 400, param)
 
     def test_bulk_create_multiple_roles(self):
         url = reverse("kolibri:core:role-list")

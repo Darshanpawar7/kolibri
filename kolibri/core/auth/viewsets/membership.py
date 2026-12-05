@@ -3,7 +3,6 @@ from typing import ClassVar
 
 from django.db import connections
 from django.db import transaction
-from django_filters.rest_framework import CharFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from django_filters.rest_framework import FilterSet
 from morango.sync.backends.utils import calculate_max_sqlite_variables
@@ -19,6 +18,7 @@ from ..errors import InvalidMembershipError
 from ..models import Membership
 from ..permissions import KolibriAuthPermissions
 from ..permissions import KolibriAuthPermissionsFilter
+from .facility_user import UUIDInFilter
 
 logger = logging.getLogger(__name__)
 
@@ -128,14 +128,8 @@ class MembershipSerializer(serializers.ModelSerializer):
 
 
 class MembershipFilter(FilterSet):
-    user_ids = CharFilter(method="filter_user_ids")
-    by_ids = CharFilter(method="filter_by_ids")
-
-    def filter_user_ids(self, queryset, name, value):
-        return queryset.filter(user_id__in=value.split(","))
-
-    def filter_by_ids(self, queryset, name, value):
-        return queryset.filter(id__in=value.split(","))
+    user_ids = UUIDInFilter(field_name="user_id")
+    by_ids = UUIDInFilter(field_name="id")
 
     class Meta:
         model = Membership

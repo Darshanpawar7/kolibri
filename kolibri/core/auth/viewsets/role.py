@@ -2,7 +2,6 @@ import logging
 from typing import ClassVar
 
 from django.db import transaction
-from django_filters.rest_framework import CharFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from django_filters.rest_framework import FilterSet
 from rest_framework import serializers
@@ -19,6 +18,7 @@ from ..models import FacilityUser
 from ..models import Role
 from ..permissions import KolibriAuthPermissions
 from ..permissions import KolibriAuthPermissionsFilter
+from .facility_user import UUIDInFilter
 from .membership import _get_batch_size
 from .membership import _prepare_for_bulk_create
 
@@ -112,14 +112,8 @@ class RoleSerializer(serializers.ModelSerializer):
 
 
 class RoleFilter(FilterSet):
-    user_ids = CharFilter(method="filter_user_ids")
-    by_ids = CharFilter(method="filter_by_ids")
-
-    def filter_user_ids(self, queryset, name, value):
-        return queryset.filter(user_id__in=value.split(","))
-
-    def filter_by_ids(self, queryset, name, value):
-        return queryset.filter(id__in=value.split(","))
+    user_ids = UUIDInFilter(field_name="user_id")
+    by_ids = UUIDInFilter(field_name="id")
 
     class Meta:
         model = Role

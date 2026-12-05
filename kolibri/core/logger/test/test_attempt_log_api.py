@@ -125,6 +125,25 @@ class AttemptLogViewSetTestCase(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 1)
 
+    def test_list_filter_by_content(self):
+        self.client.force_login(self.admin)
+        url = reverse("kolibri:core:attemptlog-list")
+
+        response = self.client.get(url, {"content": self.summary_log.content_id})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+
+        response = self.client.get(url, {"content": uuid.uuid4().hex})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 0)
+
+    def test_list_filter_by_malformed_content_returns_400(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("kolibri:core:attemptlog-list"), {"content": "not-a-uuid"}
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_list_filter_by_item(self):
         self.client.force_login(self.admin)
         response_match = self.client.get(

@@ -587,6 +587,13 @@ class AttendanceRecordAPITestCase(APITestCase):
         users = {r["user"] for r in response.data}
         self.assertEqual(users, {self.learner1.id, self.learner2.id})
 
+    def test_list_records_with_malformed_session_returns_400(self):
+        self._login(self.coach)
+        response = self.client.get(
+            _record_list_url(), {"attendance_session": "not-a-uuid"}
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_learner_cannot_list_records(self):
         session = self._create_session()
         AttendanceRecord.objects.create(
